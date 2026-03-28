@@ -1,0 +1,37 @@
+apiVersion: addons.cluster.x-k8s.io/v1alpha1
+kind: HelmChartProxy
+metadata:
+  name: cilium-proxy
+spec:
+  # This targets clusters with the 'cni=cilium' label
+  clusterSelector:
+    matchLabels:
+      cni: cilium
+  
+  repoURL: https://helm.cilium.io/
+  chartName: cilium
+  namespace: kube-system
+  version: 1.15.2
+  
+  valuesTemplate: |
+    # Required for CAPD: The agent must know the real IP of the API server
+    # since the ClusterIP service isn't reachable until Cilium is up.
+    k8sServiceHost: "{{ .Cluster.spec.controlPlaneEndpoint.host }}"
+    k8sServicePort: "{{ .Cluster.spec.controlPlaneEndpoint.port }}"
+    
+    # Modern standard: Replace kube-proxy entirely
+    kubeProxyReplacement: true
+    
+    # Standard local lab IPAM
+    ipam:
+      mode: kubernetes
+    
+    # Lower resource usage for local labs
+    operator:
+      replicas: 1
+    
+    # Crucial for Docker-in-Docker (CAPD) nodes
+    cgroup:
+      autoMount:
+        enabled: true
+      hostRoot: /sys/fs/cgroup
