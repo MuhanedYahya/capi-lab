@@ -175,3 +175,4 @@ spec:
 * **API Server Reachability:** If Cilium cannot connect, check if `k8sServiceHost` correctly resolved to a `172.18.x.x` address.
 * **Logs:** If things fail, check the CAAPH controller logs:
   `kubectl logs -n caaph-system -l control-plane=caaph-controller-manager`
+  
